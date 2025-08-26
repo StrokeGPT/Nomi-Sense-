@@ -95,14 +95,12 @@ function applySpeedModifier(script, modifier) {
 const CROSSFADE_MS = 1200;
 const CROSSFADE_STEPS = 18;
 
-// Converts script to the format Handy expects, including inverting the position.
-// Our Script Assumption: 0 = Tip, 100 = Base
-// The Handy's Expectation: 0 = Base, 100 = Tip
+// Converts script to the format Handy expects. Our scripts use 0=tip, 100=base.
 function toHandyScript(script){
   if (!script || !script.actions) return script;
   const converted = script.actions.map(a => ({ 
       at: Math.max(0, Math.round(a.at)), 
-      pos: Math.max(0, Math.min(100, 100 - a.pos)) // Invert position for Handy
+      pos: Math.max(0, Math.min(100, a.pos)) 
   }));
   return { name: script.name || 'converted', actions: converted };
 }
@@ -134,10 +132,14 @@ async function playAndLoop(scriptObj) {
     if (!ready) { append('nomi', '⚠️ Handy rejected the script.'); return; }
     await handy.hsspPlay();
     currentScriptStartTs = performance.now();
-    const duration = _scriptDuration(scriptObj);
-    if (duration > 0) {
-        loopTimer = setTimeout(() => { if (currentScript === scriptObj) playAndLoop(scriptObj); }, duration);
+    
+    let duration = _scriptDuration(scriptObj);
+    // If a script has 0 duration (e.g., a single action), set a default loop time to prevent it from stopping.
+    if (duration <= 0) {
+        duration = 5000; // Default 5 second loop for static positions
     }
+    loopTimer = setTimeout(() => { if (currentScript === scriptObj) playAndLoop(scriptObj); }, duration);
+
   } catch (e) { console.error('Playback failed:', e); append('nomi','⚠️ Playback failed'); }
 }
 
@@ -338,14 +340,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (isConnected && data.script_name) {
         const scriptToPlay = SCRIPT_LIBRARY[data.script_name];
         if (scriptToPlay) {
-            append('nomi', `<i>(Playing action: ${data.script_name})</i>`);
+            // append('nomi', `<i>(Playing action: ${data.script_name})</i>`); // Removed per user request
             lastPlayedScriptKey = data.script_name; // Remember the key for the next prompt
             let modifiedScript = applySpeedModifier(scriptToPlay, currentSpeedModifier);
             modifiedScript = adaptScriptToStrokeZone(modifiedScript, userStrokeMin, userStrokeMax);
             await playWithCrossfade(modifiedScript);
         } else {
             console.warn(`Script named "${data.script_name}" not found in library.`);
-            append('nomi', `<i>(I wanted to perform an action, but I couldn't find the right one.)</i>`);
+            // append('nomi', `<i>(I wanted to perform an action, but I couldn't find the right one.)</i>`);
         }
       }
     } catch(e) { 

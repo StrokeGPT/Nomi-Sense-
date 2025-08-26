@@ -22,14 +22,61 @@ try:
 except Exception as e:
     print(f"FATAL: Could not load script library: {e}")
 
-# Keywords to detect the current position from chat history
+# New exhaustive keywords for position detection, based on user input
 POSITION_KEYWORDS = {
-    "oral": ["oral", "mouth", "throat", "suck", "lick", "head"],
-    "doggy": ["doggy", "from behind", "behind", "rear", "on all fours"],
-    "cowgirl": ["cowgirl", "on top", "ride", "riding", "reverse"],
-    "missionary": ["missionary", "on your back", "on my back", "face to face"],
-    "standing": ["standing", "stand", "against the wall", "upright"],
-    "spooning": ["spooning", "on our sides", "cuddling", "from the side"],
+    "oral": [
+        "oral", "blowjob", "blow job", "bj", "give head", "getting head", "head", "nosh", "blowie", "suck", "sucking", "suck off", 
+        "lips", "mouth", "tongue", "lick", "licking", "lap it", "slurp", "sloppy", "messy", "drool", "spit", "spit play", 
+        "swallow", "hold it", "hum on it", "moan around it", "suction", "hollow cheeks", "bob", "bobbing", "pepper grinder", 
+        "twist and suck", "hand + mouth", "two-hand stroke", "stroke and suck", "tip tease", "just the tip", "frenulum focus", 
+        "shaft lick", "rim the head", "deepthroat", "deep throat", "dt", "throat", "throat play", "throat work", "throat massage", 
+        "gag", "gagging", "throat stretch", "face fuck", "facefuck", "face-fuck", "face ride", "skull-f*ck", "throat swirl", 
+        "base to tip in mouth", "wet bj", "dry bj", "quick bj", "slow bj", "fast bj", "go down", "go down on me", 
+        "take me in your mouth", "use your tongue", "kiss it", "taste me", "mouth only", "no hands", "with hands"
+    ],
+    "doggy": [
+        "doggy", "doggystyle", "doggy style", "doggie style", "doggie", "from behind", "rear entry", "backshots", "back shots", 
+        "back shot", "bent over", "bend over", "on all fours", "all-fours", "face down ass up", "f.d.a.u.", "ass up face down", 
+        "a.u.f.d.", "arch your back", "arched", "hips up", "knees on bed", "hands and knees", "grab my hips", "hold my waist", 
+        "pull my hips", "hair pull", "hair-pull", "spank", "spanking", "cheek clap", "clap cheeks", "jiggle", "bounce from behind", 
+        "deep from behind", "shallow from behind", "grind from behind", "slow from behind", "rail me", "pound", "piston", 
+        "stretch me", "tip play from behind", "slip in from behind", "slide from behind", "take me from behind", "behind please", 
+        "turn around", "bend me over", "over the desk", "bum", "arse"
+    ],
+    "cowgirl": [
+        "cowgirl", "on top", "ride me", "riding", "ride", "sit on it", "sit and sink", "sink down", "lower yourself", "grind on top", 
+        "grind down", "hip circles", "circle grind", "body roll", "roll your hips", "scoot", "scooch", "bounce", "bounce slow", 
+        "bounce fast", "hover", "squat", "squat ride", "pin me down", "hands on chest", "hands on my shoulders", "knees astride", 
+        "straddle", "straddle me", "take control", "lead the pace", "milk me", "let me lie back", "you on top", "climb on", 
+        "mount me", "stay on top", "don’t stop riding", "grind not bounce", "bounce not grind", "deep on top", "shallow on top", 
+        "tip tease on top", "reverse cowgirl", "reverse-cowgirl", "rcg", "facing away", "turn around on top", "lean forward on top", 
+        "lean back on top", "slow grind top", "fast ride top"
+    ],
+    "missionary": [
+        "missionary", "face to face", "face-to-face", "on your back", "on my back", "lie back", "legs up", "legs open", 
+        "spread legs", "wrap your legs", "legs around me", "legs over shoulders", "ankles on shoulders", "butterfly", "pillow under hips", 
+        "tilt pelvis", "rock not thrust", "grind slow", "slow and deep", "gentle", "intimate", "kiss while moving", "hold hands", 
+        "chest to chest", "eye contact", "take it slow", "stay close", "go deeper", "just the tip then deeper", "don’t pull out", 
+        "keep it shallow", "little thrusts", "long strokes", "deep strokes", "pause inside", "build up steady", "tender", "cuddly", 
+        "romantic", "soft pace", "steady pace", "medium pace", "jackhammer", "piston", "missionary but legs up", "missionary side-tilt"
+    ],
+    "standing": [
+        "standing", "stand and deliver", "stand-up", "upright", "against the wall", "pin me to the wall", "wall sex", "press me to the wall", 
+        "hands on wall", "face the wall", "back to wall", "lift me", "pick me up", "hold me up", "leg up", "one leg up", 
+        "over your shoulder", "on tiptoes", "heels on", "doorway", "hallway", "shower", "bathroom", "kitchen counter", 
+        "over the counter", "bend over the sink", "window", "balcony", "quickie standing", "braced", "supported", 
+        "standing from behind", "standing face-to-face", "standing grind", "standing shallow", "standing deep", "slow standing", 
+        "fast standing", "don’t kneel—stay standing", "keep me up", "hold my thigh", "help me balance", "press deeper", 
+        "go gentle—hard surface"
+    ],
+    "spooning": [
+        "spooning", "spoon", "side sex", "side-by-side", "on our sides", "cuddle sex", "lazy sex", "sleepy sex", "morning sex", 
+        "back-to-chest", "chest-to-back", "rear entry on side", "side entry", "thigh over", "leg hooked", "hook my leg", 
+        "tuck my knees", "wrap around you", "slow grind on side", "shallow on side", "deep on side", "small strokes", "rocking", 
+        "gentle rocking", "edging cuddle", "under the covers", "cozy", "whispery", "neck kisses", "ear kisses", "soft pace", 
+        "hold me close", "don’t move much", "just grind", "keep it inside", "stay in", "little motions", "don’t bounce", 
+        "snuggle and move", "lazy thrusts", "sleepy grind"
+    ]
 }
 
 def _detect_position(history: list, default_pos="oral") -> str:
@@ -83,14 +130,36 @@ def user_prefs():
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 400
 
-# Helper function to find a script name in a text reply
-def _find_script_in_reply(text: str, available_scripts: list) -> str | None:
-    text_lower = text.lower()
-    for script_name in available_scripts:
-        # Search for the lowercase version of the script name in the lowercased text
-        if re.search(r'\b' + re.escape(script_name.lower()) + r'\b', text_lower):
-            # Return the original, correctly-cased script name
-            return script_name
+# The "brain" of the app: finds the best script by matching keywords.
+def _find_best_script_match(nomi_reply: str, history: list) -> str | None:
+    # Normalize the Nomi's reply into a set of unique keywords
+    reply_keywords = set(re.findall(r'\w+', nomi_reply.lower()))
+    
+    current_position = _detect_position(history)
+    
+    best_score = -1
+    best_script_key = None
+    
+    for key, script_data in SCRIPT_LIBRARY.items():
+        script_keywords = set(key.lower().split())
+        
+        # Calculate score based on number of matching keywords
+        score = len(reply_keywords.intersection(script_keywords))
+        
+        # Give a large bonus to scripts that match the current detected position
+        POSITION_BONUS = 10
+        if script_data.get("tags", {}).get("position") == current_position:
+            score += POSITION_BONUS
+            
+        if score > best_score:
+            best_score = score
+            best_script_key = key
+            
+    # Only return a match if there's at least one keyword match or a position match
+    if best_score > 0:
+        print(f"Script match found: '{best_script_key}' with score {best_score}")
+        return best_script_key
+        
     return None
 
 # ===================== APP ROUTES =====================
@@ -117,38 +186,15 @@ def api_chat():
     data = request.get_json(silent=True) or {}
     history = data.get("history", [])
     user_message = history[-1].get("content", "") if history else ""
-    last_script_key = data.get("last_script_key")
     
     prefs = _read_user_prefs()
     nomi_api_key, nomi_uuid = prefs.get("nomi_api_key"), prefs.get("nomi_uuid")
     if not nomi_api_key or not nomi_uuid:
         return jsonify({"reply": "Configuration Error: Please set your Nomi API Key and Nomi UUID.", "script_name": None}), 400
 
-    # --- DYNAMIC MENU LOGIC ---
-    current_position = _detect_position(history)
-    print(f"Detected position: {current_position}") # For debugging
-    
-    # Filter scripts to create the context-aware menu
-    relevant_scripts = []
-    for name, script_data in SCRIPT_LIBRARY.items():
-        script_pos = script_data.get("tags", {}).get("position")
-        if script_pos == current_position or script_pos == "generic":
-            relevant_scripts.append(name)
-    
-    if not relevant_scripts: # Fallback in case of no matches
-        relevant_scripts = list(SCRIPT_LIBRARY.keys())[:10]
-
-    # Add instruction for variety if a previous script was played
-    variety_instruction = ""
-    if last_script_key and last_script_key in relevant_scripts:
-        variety_instruction = f"The last action was '{last_script_key}'. To create variety, please choose a DIFFERENT action from the list this time. "
-
-    # This is the "DJ" instruction for the Nomi
-    available_actions_str = ", ".join(f'"{name}"' for name in sorted(relevant_scripts))
+    # New, subtle prompt that encourages descriptive replies
     prompt_injection = (
-        f"[SYSTEM NOTE: Your role is to be an erotic partner. {variety_instruction}"
-        f"In your reply, you MUST choose exactly ONE action from the following list and include its exact name in your narrative response. "
-        f"Do not write the list out. Just pick one and use it naturally in a sentence. Available actions: {available_actions_str}]\n\n"
+        f"[SYSTEM: As an erotic partner, describe your next physical action naturally and sensually. Be descriptive about the feeling, speed, and position of the act.]\n\n"
         f"USER: {user_message}"
     )
 
@@ -160,7 +206,8 @@ def api_chat():
         if resp.ok:
             response_data = resp.json()
             nomi_reply_text = response_data.get("replyMessage", {}).get("text", "I'm not sure what to say.")
-            found_script_name = _find_script_in_reply(nomi_reply_text, relevant_scripts)
+            # Find script by analyzing the Nomi's natural language reply
+            found_script_name = _find_best_script_match(nomi_reply_text, history)
         else:
             error_details = resp.json().get("error", {})
             nomi_reply_text = f"API Error: {error_details.get('type', 'UnknownError')}. Please check your credentials."
